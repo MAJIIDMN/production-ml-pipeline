@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable
 from typing import Any
 
@@ -111,8 +112,6 @@ class Pipeline:
         )
         result, rows = train(config)
         version = self.registry.save(result, rows)
-        if self.settings.mlflow:
-            log_to_mlflow(result.metrics, self.registry.folder(version))
         held_out = rows.dropna(subset="score")
         champion = self.registry.production() if self.registry.has_production() else None
         champion_scores = None
@@ -137,6 +136,12 @@ class Pipeline:
             "test_rows": verdict.rows,
         }
         self.registry.record(decision)
+        if self.settings.mlflow:
+            try:
+                log_to_mlflow(result.metrics, self.registry.folder(version))
+            except Exception as e:
+                # The registry already holds the run; tracking must not hold up the pipeline.
+                warnings.warn(f"v{version} was not logged to MLflow: {e}", stacklevel=2)
         return decision
 
     def _validate(self, batch: pd.DataFrame, day: int | None = None) -> pd.DataFrame:
@@ -154,7 +159,7 @@ class Pipeline:
         return built
 
     def _score(self, day: int, built: pd.DataFrame) -> pd.DataFrame:
-        return self.scorer.score(built["client_id"].tolist(), day=day)
+        return self.scorer.score_day(day, built, self.feed.date(day))
 
     def _input_drift(self, built: pd.DataFrame) -> dict[str, Any]:
         reference = self.registry.reference(self.registry.production())

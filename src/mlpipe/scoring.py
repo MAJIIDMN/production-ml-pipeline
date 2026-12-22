@@ -17,22 +17,33 @@ class Scorer:
         self.store, self.registry, self.log = store, registry, log
         self._loaded: tuple[int, Bundle] | None = None
 
-    def score(self, client_ids: list[int], day: int | None = None) -> pd.DataFrame:
-        """Score known clients from their latest online features and log every prediction.
+    def score(self, client_ids: list[int]) -> pd.DataFrame:
+        """Score clients from their latest online features. Unknown clients are left out.
 
-        With `day` this is that day's batch, and scoring it again replaces it. Without `day` each
-        call is a separate online request.
+        Every call is logged as a separate request.
         """
-        version, bundle = self._production()
         features = self.store.online(client_ids)
         if features.empty:
             return pd.DataFrame(columns=["client_id", "score", "flag", "features_at"])
+        return self._predict(features, "api", None, [uuid.uuid4().hex for _ in features.index])
+
+    def score_day(self, day: int, features: pd.DataFrame, event_time: pd.Timestamp) -> pd.DataFrame:
+        """Score one day's batch from that day's own features, so a replay cannot see later ones.
+
+        Scoring a day again replaces its predictions.
+        """
+        keys = [f"batch:{day}:{client}" for client in features["client_id"]]
+        return self._predict(features.assign(event_time=event_time), "batch", day, keys)
+
+    def _predict(
+        self, features: pd.DataFrame, source: str, day: int | None, request_ids: list[str]
+    ) -> pd.DataFrame:
+        version, bundle = self._production()
         scored = bundle.score(features)
-        source = "api" if day is None else "batch"
         self.log.add_predictions(
             [
                 {
-                    "request_id": uuid.uuid4().hex if day is None else f"batch:{day}:{client}",
+                    "request_id": key,
                     "source": source,
                     "day": day,
                     "client_id": int(client),
@@ -40,8 +51,8 @@ class Scorer:
                     "score": float(score),
                     "flag": bool(flag),
                 }
-                for client, score, flag in scored[["client_id", "score", "flag"]].itertuples(
-                    index=False
+                for key, client, score, flag in zip(
+                    request_ids, scored["client_id"], scored["score"], scored["flag"], strict=True
                 )
             ]
         )
