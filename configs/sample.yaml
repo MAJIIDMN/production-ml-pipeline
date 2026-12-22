@@ -8,3 +8,6 @@ feed:
   drift: {from_day: 9, to_day: 30}
 gate:
   min_rows: 150
+monitoring:
+  # PSI noise grows as batches shrink: 100 rows need a higher threshold than 400.
+  psi_alarm: 0.5
