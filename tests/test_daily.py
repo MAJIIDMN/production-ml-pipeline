@@ -76,6 +76,12 @@ def test_replaying_the_corrected_day_fills_the_gap_and_can_be_repeated(ran):
     assert ran.next_day() == 15
 
 
+def test_an_orchestrator_can_wrap_every_step(ran):
+    seen = []
+    ran.run_day(2, wrap=lambda step: seen.append(step.name) or step)
+    assert {"ingest", "validate", "features", "score", "labels", "retrain"} <= set(seen)
+
+
 def test_unexpected_errors_are_recorded_and_raised(ran, monkeypatch):
     def explode(*_):
         raise OSError("disk full")

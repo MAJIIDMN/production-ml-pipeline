@@ -6,6 +6,7 @@ RUN := uv run --no-sync
 CONFIG ?= configs/pipeline.yaml
 DAYS ?= 60
 PORT ?= 8000
+CODE := src tests flows scripts
 
 .PHONY: setup hooks test lint format data sample simulate smoke serve clean
 
@@ -19,12 +20,12 @@ test:
 	$(RUN) pytest
 
 lint:
-	$(RUN) ruff check src tests
-	$(RUN) ruff format --check src tests
+	$(RUN) ruff check $(CODE)
+	$(RUN) ruff format --check $(CODE)
 
 format:
-	$(RUN) ruff check --fix src tests
-	$(RUN) ruff format src tests
+	$(RUN) ruff check --fix $(CODE)
+	$(RUN) ruff format $(CODE)
 
 data:             ## download the UCI dataset (2.9 MB), checked against its hash
 	$(RUN) mlpipe data

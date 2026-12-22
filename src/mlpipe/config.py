@@ -82,6 +82,9 @@ class Settings(_Strict):
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     seed: int = 0
     runs_dir: Path = Path("runs/pipeline")
+    mlflow: bool = Field(
+        False, description="Also log each trained version to MLflow (extra `mlflow`)."
+    )
     feed: Feed
     training: Training = Training()
     gate: Gate = Gate()

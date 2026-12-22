@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import pandas as pd
+from tabkit.tracking import log_to_mlflow
 
 from mlpipe import features, monitoring, validation
 from mlpipe.config import Settings
@@ -64,14 +66,18 @@ class Pipeline:
             ),
         ]
 
-    def run_day(self, day: int, corrected: bool = False) -> dict[str, Any]:
+    def run_day(
+        self, day: int, corrected: bool = False, wrap: Callable[[Step], Step] = lambda step: step
+    ) -> dict[str, Any]:
         """Run or replay one day and store its record.
+
+        `wrap` lets an orchestrator run each step as one of its own tasks (flows/prefect_daily.py).
 
         A rejected batch is an expected outcome and is recorded. Any other failure is recorded too,
         then raised.
         """
         serving = self.registry.production()
-        results = run_steps(self.steps(day, corrected))
+        results = run_steps([wrap(step) for step in self.steps(day, corrected)])
         record = {
             "day": day,
             "date": f"{self.feed.date(day):%Y-%m-%d}",
@@ -98,6 +104,8 @@ class Pipeline:
         )
         result, rows = train(config)
         version = self.registry.save(result, rows)
+        if self.settings.mlflow:
+            log_to_mlflow(result.metrics, self.registry.folder(version))
         held_out = rows.dropna(subset="score")
         champion = self.registry.production() if self.registry.has_production() else None
         champion_scores = None
