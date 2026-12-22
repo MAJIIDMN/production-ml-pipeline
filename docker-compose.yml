@@ -1,0 +1,75 @@
+# Not tested yet: written on a machine without Docker. See "Limitations" in README.md.
+x-pipeline: &pipeline
+  build: .
+  image: production-ml-pipeline
+  volumes:
+    - data:/app/data/raw
+    - runs:/app/runs
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_DB: mlflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env and set it}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow"]
+      interval: 5s
+      retries: 10
+
+  mlflow:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir mlflow==3.19.0 psycopg2-binary
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --workers=1
+      - --allowed-hosts=mlflow:5000,localhost:5000,127.0.0.1:5000
+      - --backend-store-uri=postgresql://mlflow:${POSTGRES_PASSWORD}@postgres/mlflow
+      - --artifacts-destination=/artifacts
+    volumes:
+      - artifacts:/artifacts
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Trains the first model, then runs one simulated day per DAY_SECONDS.
+  scheduler:
+    <<: *pipeline
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    command:
+      - sh
+      - -c
+      - |
+        mlpipe data && mlpipe init -o mlflow=true || exit 1
+        while true; do
+          mlpipe run-day -o mlflow=true || echo "day needs attention, see docs/RUNBOOK.md"
+          sleep ${DAY_SECONDS:-60}
+        done
+    depends_on:
+      - mlflow
+
+  # Answers 503 until the scheduler has promoted the first model.
+  api:
+    <<: *pipeline
+    command: ["mlpipe", "serve", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - scheduler
+
+volumes:
+  postgres:
+  artifacts:
+  data:
+  runs:
