@@ -75,6 +75,8 @@ class FeatureStore:
 
         Rows without any earlier snapshot are dropped.
         """
+        if entities.empty:
+            return pd.DataFrame()
         wanted = entities.assign(event_time=_micros(entities["event_time"]))
         snapshots = self._snapshots(until=wanted["event_time"].max())
         if snapshots.empty:
