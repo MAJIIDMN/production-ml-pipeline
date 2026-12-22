@@ -164,6 +164,21 @@ def serve(
     uvicorn.run(create_app(_settings(config, override)), host=host, port=port, access_log=False)
 
 
+@app.command()
+def figure(
+    timeline: Path = typer.Option(Path("reports/pipeline/timeline.csv")),
+    out: Path = typer.Option(Path("docs/images/timeline.png")),
+    config: Path = CONFIG,
+    override: list[str] = OVERRIDE,
+) -> None:
+    """Redraw the README figure from a timeline."""
+    from mlpipe.figures import draw_timeline
+
+    alarm = _settings(config, override).monitoring.psi_alarm
+    draw_timeline(pd.read_csv(timeline), alarm, out)
+    typer.echo(f"wrote {out}")
+
+
 def _line(record: dict[str, Any]) -> str:
     parts = [f"day {record['day']:>2}  v{record['model_version']}"]
     if drift := record["input_drift"]:

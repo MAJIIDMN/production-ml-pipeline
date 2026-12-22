@@ -1,0 +1,18 @@
+{
+  "days": 60,
+  "clients_scored": 23600,
+  "alarm_days_without_drift": 0,
+  "max_psi_without_drift": 0.0776,
+  "retrainings": 0,
+  "promoted_on_days": [],
+  "phases": [
+    {
+      "days": "1-60",
+      "drift": false,
+      "model": "v1",
+      "auc": 0.7751,
+      "first_model_auc": 0.7751,
+      "median_psi": 0.0435
+    }
+  ]
+}

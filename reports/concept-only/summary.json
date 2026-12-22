@@ -1,0 +1,48 @@
+{
+  "days": 60,
+  "clients_scored": 23600,
+  "alarm_days_without_drift": 0,
+  "max_psi_without_drift": 0.0579,
+  "retrainings": 2,
+  "promoted_on_days": [
+    28,
+    38
+  ],
+  "phases": [
+    {
+      "days": "1-20",
+      "drift": false,
+      "model": "v1",
+      "auc": 0.7763,
+      "first_model_auc": 0.7763,
+      "median_psi": 0.0426
+    },
+    {
+      "days": "21-28",
+      "drift": true,
+      "model": "v1",
+      "auc": 0.5635,
+      "first_model_auc": 0.5635,
+      "median_psi": 0.0451
+    },
+    {
+      "days": "29-38",
+      "drift": true,
+      "model": "v2",
+      "auc": 0.5988,
+      "first_model_auc": 0.5669,
+      "median_psi": 0.0407
+    },
+    {
+      "days": "39-60",
+      "drift": true,
+      "model": "v3",
+      "auc": 0.6571,
+      "first_model_auc": 0.5645,
+      "median_psi": 0.0362
+    }
+  ],
+  "drift_starts": 21,
+  "first_alarm": 28,
+  "first_promotion_after_drift": 28
+}

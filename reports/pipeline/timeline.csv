@@ -1,0 +1,61 @@
+day,drift_active,model_version,scored,psi,psi_feature,psi_alarm,score_psi,known_auc,auc_alarm,auc,first_model_auc,action
+1,False,1,400,0.0416,pay_ratio,False,0.0321,,False,0.7931,0.7931,
+2,False,1,400,0.047,balance_trend,False,0.0252,,False,0.7631,0.7631,
+3,False,1,400,0.0338,credit_limit,False,0.0476,,False,0.7816,0.7816,
+4,False,1,400,0.0318,last_payment_share,False,0.0383,,False,0.7673,0.7673,
+5,False,1,400,0.0393,utilisation_mean,False,0.0129,,False,0.7708,0.7708,
+6,False,1,400,0.0398,credit_limit,False,0.0266,,False,0.7988,0.7988,
+7,False,1,400,0.0488,last_payment_share,False,0.0096,,False,0.7815,0.7815,
+8,False,1,400,0.0426,utilisation,False,0.0406,,False,0.7888,0.7888,
+9,False,1,400,0.0501,pay_ratio,False,0.0274,,False,0.7543,0.7543,
+10,False,1,400,0.0413,utilisation_mean,False,0.0262,0.7786,False,0.7761,0.7761,
+11,False,1,400,0.0435,pay_ratio,False,0.0488,0.7714,False,0.7727,0.7727,
+12,False,1,0,,,False,,0.7738,False,,,batch quarantined
+13,False,1,400,0.0538,utilisation,False,0.0204,0.7804,False,0.7966,0.7966,
+14,False,1,400,0.0351,last_payment_share,False,0.0368,0.7849,False,0.8159,0.8159,
+15,False,1,400,0.042,last_payment_share,False,0.039,0.7913,False,0.7282,0.7282,
+16,False,1,400,0.0579,last_payment_share,False,0.0457,0.7747,False,0.7707,0.7707,
+17,False,1,400,0.0493,pay_ratio,False,0.0244,0.7723,False,0.7653,0.7653,
+18,False,1,400,0.0262,pay_ratio,False,0.0287,0.7657,False,0.8191,0.8191,
+19,False,1,400,0.0488,pay_ratio,False,0.0389,0.7657,False,0.7622,0.7622,
+20,False,1,400,0.0506,pay_ratio,False,0.0213,0.7806,False,0.7432,0.7432,
+21,True,1,400,0.8448,pay_ratio,True,0.0677,0.7938,False,0.5788,0.5788,v2 rejected
+22,True,1,400,0.855,pay_ratio,True,0.058,0.7769,False,0.5521,0.5521,
+23,True,1,400,0.817,pay_ratio,True,0.0208,0.7683,False,0.6107,0.6107,
+24,True,1,400,0.9162,pay_ratio,True,0.0487,0.7535,False,0.5919,0.5919,v3 rejected
+25,True,1,400,0.7659,pay_ratio,True,0.0423,0.7855,False,0.5638,0.5638,
+26,True,1,400,0.6729,pay_ratio,True,0.0536,0.7815,False,0.5819,0.5819,
+27,True,1,400,0.5864,pay_ratio,True,0.058,0.7743,False,0.5823,0.5823,v4 rejected
+28,True,1,400,0.8862,pay_ratio,True,0.0501,0.6965,True,0.5696,0.5696,
+29,True,1,400,0.7297,pay_ratio,True,0.0618,0.6266,True,0.5886,0.5886,
+30,True,1,400,0.8331,pay_ratio,True,0.0438,0.5811,True,0.5486,0.5486,v5 promoted
+31,True,5,400,1.0934,pay_ratio,True,0.0324,,False,0.6254,0.5594,
+32,True,5,400,1.3611,pay_ratio,True,0.0403,,False,0.5968,0.588,
+33,True,5,400,1.1266,pay_ratio,True,0.0188,,False,0.5855,0.5787,v6 promoted
+34,True,6,400,0.7705,pay_ratio,True,0.0082,,False,0.6806,0.6181,
+35,True,6,400,0.8943,pay_ratio,True,0.0275,,False,0.6164,0.56,
+36,True,6,400,0.8865,pay_ratio,True,0.0278,,False,0.692,0.5751,v7 promoted
+37,True,7,400,0.5213,pay_ratio,True,0.0281,,False,0.6814,0.5519,
+38,True,7,400,0.4438,pay_ratio,True,0.0208,,False,0.7201,0.6182,
+39,True,7,400,0.567,pay_ratio,True,0.0369,,False,0.7399,0.6104,v8 rejected
+40,True,7,400,0.5499,pay_ratio,True,0.018,,False,0.6407,0.5114,
+41,True,7,400,0.4584,pay_ratio,True,0.0314,,False,0.6789,0.5939,
+42,True,7,400,0.6383,pay_ratio,True,0.0253,,False,0.6601,0.5644,v9 promoted
+43,True,9,400,0.3344,pay_ratio,True,0.0405,,False,0.7707,0.5509,
+44,True,9,400,0.3155,pay_ratio,True,0.0296,,False,0.6856,0.6015,
+45,True,9,400,0.3741,pay_ratio,True,0.0301,,False,0.7029,0.5257,v10 promoted
+46,True,10,400,0.1946,pay_ratio,False,0.0261,,False,0.6977,0.5216,
+47,True,10,400,0.1714,pay_ratio,False,0.033,,False,0.7228,0.5925,
+48,True,10,400,0.194,pay_ratio,False,0.0163,,False,0.7518,0.5475,
+49,True,10,400,0.191,pay_ratio,False,0.0422,,False,0.6786,0.5507,
+50,True,10,400,0.2258,pay_ratio,False,0.0221,,False,0.712,0.5851,
+51,True,10,400,0.1989,pay_ratio,False,0.0407,,False,0.6899,0.5749,
+52,True,10,400,0.1461,pay_ratio,False,0.0154,,False,0.7424,0.5678,
+53,True,10,400,0.149,pay_ratio,False,0.037,,False,0.7282,0.6082,
+54,True,10,400,0.1821,pay_ratio,False,0.0328,,False,0.7671,0.5564,
+55,True,10,400,0.213,pay_ratio,False,0.0235,0.7235,False,0.7341,0.5608,
+56,True,10,400,0.1663,pay_ratio,False,0.0286,0.7171,False,0.6987,0.6082,
+57,True,10,400,0.1653,pay_ratio,False,0.0201,0.7146,False,0.6958,0.5539,
+58,True,10,400,0.1975,pay_ratio,False,0.013,0.6966,False,0.799,0.5794,
+59,True,10,400,0.2182,pay_ratio,False,0.0316,0.7149,False,0.7468,0.5854,
+60,True,10,400,0.196,pay_ratio,False,0.0365,0.7199,False,0.7508,0.581,
