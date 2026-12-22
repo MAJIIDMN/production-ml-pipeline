@@ -13,13 +13,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "data/sample/credit.csv"
 
 
+def sample_scenario(runs_dir: Path) -> Settings:
+    """The committed sample scenario, writing to `runs_dir`."""
+    return load_settings(
+        ROOT / "configs/sample.yaml", {"runs_dir": str(runs_dir), "feed": {"path": str(SAMPLE)}}
+    )
+
+
 @pytest.fixture
 def settings(tmp_path) -> Settings:
-    """The committed sample scenario, writing to a temporary folder."""
-    return load_settings(
-        ROOT / "configs/sample.yaml",
-        {"runs_dir": str(tmp_path / "run"), "feed": {"path": str(SAMPLE)}},
-    )
+    return sample_scenario(tmp_path / "run")
 
 
 @pytest.fixture

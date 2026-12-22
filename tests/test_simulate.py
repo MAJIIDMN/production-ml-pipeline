@@ -2,6 +2,7 @@ import json
 
 import pandas as pd
 import pytest
+from conftest import sample_scenario
 
 from mlpipe.feed import EndOfFeed
 from mlpipe.simulate import simulate, summarise, write
@@ -9,14 +10,7 @@ from mlpipe.simulate import simulate, summarise, write
 
 @pytest.fixture(scope="module")
 def short_run(tmp_path_factory):
-    from conftest import ROOT, SAMPLE
-
-    from mlpipe.config import load_settings
-
-    settings = load_settings(
-        ROOT / "configs/sample.yaml",
-        {"runs_dir": str(tmp_path_factory.mktemp("sim")), "feed": {"path": str(SAMPLE)}},
-    )
+    settings = sample_scenario(tmp_path_factory.mktemp("sim"))
     return settings, *simulate(settings, 10)
 
 

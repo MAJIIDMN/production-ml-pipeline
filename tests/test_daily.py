@@ -1,9 +1,8 @@
 """The daily flow on the committed sample: drift starts on day 9, day 5 arrives broken."""
 
 import pytest
-from conftest import ROOT, SAMPLE
+from conftest import sample_scenario
 
-from mlpipe.config import load_settings
 from mlpipe.daily import Pipeline
 from mlpipe.feed import EndOfFeed
 
@@ -11,10 +10,7 @@ from mlpipe.feed import EndOfFeed
 @pytest.fixture(scope="module")
 def ran(tmp_path_factory):
     """One pipeline taken from its first model to day 14."""
-    settings = load_settings(
-        ROOT / "configs/sample.yaml",
-        {"runs_dir": str(tmp_path_factory.mktemp("daily")), "feed": {"path": str(SAMPLE)}},
-    )
+    settings = sample_scenario(tmp_path_factory.mktemp("daily"))
     pipeline = Pipeline(settings)
     pipeline.init()
     for day in range(1, 15):
@@ -66,6 +62,13 @@ def test_live_auc_waits_for_labels(ran):
     assert day(ran, 10)["performance"]["rows"] == 300
     # Day 5 was never scored, so the window on day 12 reaches back to day 2.
     assert day(ran, 12)["performance"]["rows"] == 300
+
+
+def test_a_new_model_is_not_judged_by_its_predecessors_predictions(ran):
+    ran.registry.promote(2)
+    assert ran.run_day(14)["performance"] is None
+    ran.registry.rollback(day=14, reason="test")
+    assert ran.run_day(14)["performance"]["rows"] == 300
 
 
 def test_replaying_the_corrected_day_fills_the_gap_and_can_be_repeated(ran):

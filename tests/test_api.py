@@ -1,6 +1,7 @@
 """The API and the daily batch must agree, and the API must follow promotions and rollbacks."""
 
 import pytest
+from conftest import sample_scenario
 from fastapi.testclient import TestClient
 
 from mlpipe.api import create_app
@@ -9,14 +10,7 @@ from mlpipe.daily import Pipeline
 
 @pytest.fixture(scope="module")
 def pipeline(tmp_path_factory):
-    from conftest import ROOT, SAMPLE
-
-    from mlpipe.config import load_settings
-
-    settings = load_settings(
-        ROOT / "configs/sample.yaml",
-        {"runs_dir": str(tmp_path_factory.mktemp("api")), "feed": {"path": str(SAMPLE)}},
-    )
+    settings = sample_scenario(tmp_path_factory.mktemp("api"))
     pipeline = Pipeline(settings)
     pipeline.init()
     pipeline.run_day(1)
