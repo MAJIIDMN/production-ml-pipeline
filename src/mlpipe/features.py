@@ -36,7 +36,7 @@ def build(records: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "client_id": records["client_id"].astype("int64"),
-            "education": records["education"].astype("int64").astype(str).astype(object),
+            "education": records["education"].astype("int64").astype(str),
             "credit_limit": limit,
             "utilisation": bills["bill_1"] / limit,
             "utilisation_mean": bills.mean(axis=1) / limit,
