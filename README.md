@@ -30,7 +30,7 @@ This repository answers them with small steps that you can run on a laptop, with
 You need Python 3.11 or newer, [uv](https://docs.astral.sh/uv/) and `make`.
 
 ```bash
-git clone git@github.com:MAJIIDMN/production-ml-pipeline.git
+git clone https://github.com/MAJIIDMN/production-ml-pipeline.git
 cd production-ml-pipeline
 make setup
 make data simulate
