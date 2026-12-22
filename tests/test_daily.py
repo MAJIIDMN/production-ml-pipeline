@@ -5,6 +5,7 @@ from conftest import ROOT, SAMPLE
 
 from mlpipe.config import load_settings
 from mlpipe.daily import Pipeline
+from mlpipe.feed import EndOfFeed
 
 
 @pytest.fixture(scope="module")
@@ -90,3 +91,21 @@ def test_unexpected_errors_are_recorded_and_raised(ran, monkeypatch):
     with pytest.raises(OSError, match="disk full"):
         ran.run_day(1)
     assert day(ran, 1)["errors"] == {"features": "disk full"}
+
+
+def test_a_crashed_day_is_the_next_one_to_run(ran, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(ran.store, "write", lambda *_: 1 / 0)
+        with pytest.raises(ZeroDivisionError):
+            ran.run_day(15)
+    assert ran.next_day() == 15
+    ran.run_day(15)
+    assert ran.next_day() == 16
+
+
+@pytest.mark.parametrize("number", [0, 31])
+def test_a_day_outside_the_feed_leaves_no_record(ran, number):
+    before = ran.log.days()
+    with pytest.raises(EndOfFeed, match="live days are 1 to 30"):
+        ran.run_day(number)
+    assert ran.log.days() == before

@@ -91,9 +91,11 @@ class Settings(_Strict):
     monitoring: Monitoring = Monitoring()
 
     @model_validator(mode="after")
-    def _history_covers_the_test_days(self) -> Settings:
+    def _enough_history(self) -> Settings:
         if self.training.test_days >= self.feed.history_days:
             raise ValueError("feed.history_days must be larger than training.test_days")
+        if self.feed.label_delay_days >= self.feed.history_days:
+            raise ValueError("feed.history_days must be larger than feed.label_delay_days")
         return self
 
 

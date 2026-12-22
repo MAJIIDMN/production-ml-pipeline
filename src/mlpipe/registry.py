@@ -15,6 +15,10 @@ class NoProductionModel(LookupError):
     """Nothing has been promoted yet."""
 
 
+class NothingToRollBack(ValueError):
+    """The first production model has no predecessor."""
+
+
 class ModelRegistry:
     def __init__(self, root: Path, name: str):
         self.root, self.name = Path(root), name
@@ -55,7 +59,9 @@ class ModelRegistry:
         """Return to the version that was in production before the current one."""
         *earlier, current = self._stack()
         if not earlier:
-            raise ValueError(f"v{current} is the first production model; nothing to roll back to")
+            raise NothingToRollBack(
+                f"v{current} is the first production model; nothing to roll back to"
+            )
         self._point(earlier)
         self.record(
             {

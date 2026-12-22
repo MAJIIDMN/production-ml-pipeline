@@ -25,6 +25,7 @@ def test_null_turns_drift_off():
     [
         ({"training": {"test_days": 28}}, "smaller than training.window_days"),
         ({"feed": {"history_days": 3}}, "larger than training.test_days"),
+        ({"feed": {"label_delay_days": 15}}, "larger than feed.label_delay_days"),
         ({"feed": {"drift": {"from_day": 30, "to_day": 20}}}, "before drift.from_day"),
         ({"gate": {"margin": 0.1}}, "Extra inputs"),
         ({"name": "../elsewhere"}, "should match pattern"),

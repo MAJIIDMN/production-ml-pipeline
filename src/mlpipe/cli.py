@@ -8,12 +8,29 @@ from typing import Any
 
 import pandas as pd
 import typer
+import typer.core
 from tabkit.config import parse_overrides
 
 from mlpipe import source
 from mlpipe.config import Settings, load_settings
+from mlpipe.feed import EndOfFeed
+from mlpipe.registry import NoProductionModel, NothingToRollBack
+from mlpipe.source import DownloadError
 
-app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
+# Mistakes the operator can fix: shown as one line. Anything else keeps its traceback.
+EXPECTED = (EndOfFeed, FileNotFoundError, NoProductionModel, NothingToRollBack, DownloadError)
+
+
+class _Commands(typer.core.TyperGroup):
+    def invoke(self, ctx: Any) -> Any:
+        try:
+            return super().invoke(ctx)
+        except EXPECTED as e:
+            typer.echo(f"error: {e}", err=True)
+            raise typer.Exit(2) from e
+
+
+app = typer.Typer(cls=_Commands, no_args_is_help=True, add_completion=False, help=__doc__)
 RAW = Path("data/raw/credit.csv")
 SAMPLE = Path("data/sample/credit.csv")
 CONFIG = typer.Option(Path("configs/pipeline.yaml"), "--config", "-c", help="Scenario to use.")

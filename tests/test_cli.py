@@ -57,3 +57,20 @@ def test_history_names_the_production_model(mlpipe):
     lines = mlpipe("history").output.splitlines()
     assert lines[0].startswith("day 0: v1 promoted because of first model")
     assert lines[-1] == "in production: v1"
+
+
+@pytest.mark.parametrize(
+    ("command", "message"),
+    [
+        (["run-day", 99], "live days are 1 to 30"),
+        (["reproduce", 42], "no version 42"),
+        (["rollback", "--reason", "x"], "nothing to roll back to"),
+        (["simulate", "--days", 99], "1 to 30"),
+        (["history", "-o", "name=other"], "run `mlpipe init`"),
+    ],
+)
+def test_operator_mistakes_get_one_line_instead_of_a_traceback(mlpipe, command, message):
+    result = mlpipe(*command)
+    assert result.exit_code == 2
+    assert message in result.output
+    assert "Traceback" not in result.output

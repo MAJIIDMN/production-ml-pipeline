@@ -27,7 +27,7 @@ def simulate(
     """Run days 1 to `days` in a fresh run folder. Returns the timeline and its summary."""
     last = DailyFeed(settings.feed, settings.seed).last_day
     if not 1 <= days <= last:
-        raise EndOfFeed(f"the feed has days 1 to {last}, not {days}")
+        raise EndOfFeed(f"can replay 1 to {last} days, not {days}")
     _clear(settings.runs_dir)
     started = perf_counter()
     pipeline = Pipeline(settings)

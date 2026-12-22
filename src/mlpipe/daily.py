@@ -12,7 +12,7 @@ from mlpipe import features, monitoring, validation
 from mlpipe.config import Settings
 from mlpipe.dag import Step, StepResult, run_steps
 from mlpipe.feature_store import FeatureStore
-from mlpipe.feed import DailyFeed
+from mlpipe.feed import DailyFeed, EndOfFeed
 from mlpipe.gate import judge
 from mlpipe.oplog import OpsLog
 from mlpipe.registry import ModelRegistry
@@ -45,8 +45,8 @@ class Pipeline:
         return decision["version"]
 
     def next_day(self) -> int:
-        days = self.log.days()
-        return days[-1]["day"] + 1 if days else 1
+        """The day after the last one that ran to the end. A crashed day is due again."""
+        return max((r["day"] for r in self.log.days() if not r["crashed"]), default=0) + 1
 
     def steps(self, day: int, corrected: bool = False) -> list[Step]:
         """The day's work as a DAG. Labels arrive for an older cohort, whatever today brings."""
@@ -76,10 +76,18 @@ class Pipeline:
         A rejected batch is an expected outcome and is recorded. Any other failure is recorded too,
         then raised.
         """
+        if not 1 <= day <= self.feed.last_day:
+            raise EndOfFeed(f"live days are 1 to {self.feed.last_day}, not {day}")
         serving = self.registry.production()
         results = run_steps([wrap(step) for step in self.steps(day, corrected)])
+        crashes = [
+            r.error
+            for r in results.values()
+            if r.error and not isinstance(r.error, validation.BatchRejected)
+        ]
         record = {
             "day": day,
+            "crashed": bool(crashes),
             "date": f"{self.feed.date(day):%Y-%m-%d}",
             "model_version": serving,
             "steps": {r.name: r.status for r in results.values()},
@@ -92,9 +100,8 @@ class Pipeline:
             "decision": results["retrain"].output,
         }
         self.log.save_day(day, record)
-        for result in results.values():
-            if result.error and not isinstance(result.error, validation.BatchRejected):
-                raise result.error
+        if crashes:
+            raise crashes[0]
         return record
 
     def retrain(self, day: int, last_labelled: int, trigger: str) -> dict[str, Any]:
