@@ -1,0 +1,10 @@
+# Offline smoke run on the committed sample: 30 live days of 100 clients.
+extends: pipeline.yaml
+runs_dir: runs/sample
+feed:
+  path: data/sample/credit.csv
+  rows_per_day: 100
+  broken_days: [5]
+  drift: {from_day: 9, to_day: 30}
+gate:
+  min_rows: 150

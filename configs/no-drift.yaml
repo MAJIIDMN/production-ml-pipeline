@@ -1,0 +1,5 @@
+# Control: nothing changes, so every alarm is a false alarm.
+extends: pipeline.yaml
+runs_dir: runs/no-drift
+feed:
+  drift: null

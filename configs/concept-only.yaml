@@ -1,0 +1,5 @@
+# The inputs keep their distribution and only the outcomes change, which PSI cannot see.
+extends: pipeline.yaml
+runs_dir: runs/concept-only
+feed:
+  drift: {balance_growth: 1.0, payment_factor: 1.0}
