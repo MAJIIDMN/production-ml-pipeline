@@ -25,6 +25,7 @@ training:
 
 gate:
   min_gain: 0.01
+  min_win_rate: 0.95
   min_rows: 300
 
 monitoring:

@@ -65,6 +65,9 @@ class Training(_Strict):
 
 class Gate(_Strict):
     min_gain: float = Field(0.01, ge=0, description="ROC AUC a challenger must add to win.")
+    min_win_rate: float = Field(
+        0.95, ge=0, le=1, description="Share of bootstrap resamples the challenger must win."
+    )
     min_rows: int = Field(300, ge=1, description="Fewer labelled test rows than this: no verdict.")
 
 

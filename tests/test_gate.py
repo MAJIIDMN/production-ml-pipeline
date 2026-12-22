@@ -22,7 +22,18 @@ def test_a_gain_below_the_margin_is_rejected():
     assert not judge(OUTCOME, GOOD, GOOD, Gate(min_gain=0.01)).promote
     verdict = judge(OUTCOME, PERFECT, GOOD, Gate(min_gain=0.3))
     assert not verdict.promote
-    assert "1.000 against 0.800: gain is less than 0.3" in verdict.reason
+    assert "1.000 against 0.800 (gain +0.200, needs +0.3)" in verdict.reason
+
+
+def test_a_lucky_gain_on_few_rows_is_not_enough():
+    # Same quality, independent noise: with this seed the challenger is ahead by more than 0.01.
+    rng = np.random.default_rng(2)
+    outcome = pd.Series(rng.integers(0, 2, 300))
+    champion, challenger = outcome.to_numpy() + rng.normal(0, 2, (2, 300))
+    verdict = judge(outcome, challenger, champion, Gate())
+    assert verdict.challenger_auc - verdict.champion_auc > 0.01
+    assert verdict.win_rate < 0.95
+    assert not verdict.promote
 
 
 def test_the_first_model_only_has_to_beat_chance():
